@@ -22,7 +22,7 @@
 /***
 % Arnold's cat map
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2026-06-16
+% Last updated: 2026-07-03
 
 ![](cat-map.png)
 
@@ -282,30 +282,33 @@ void cat_map( PGM_image* img, int k )
     assert( img->width == img->height );
 
     /* Allocate bitmaps on the device */
-    cudaMalloc((void**)&d_cur, size);
-    cudaMalloc((void**)&d_next, size);
+    cudaSafeCall( cudaMalloc((void**)&d_cur, size) );
+    cudaSafeCall( cudaMalloc((void**)&d_next, size) );
 
     /* Copy input image to device */
-    cudaMemcpy(d_cur, img->bmap, size, cudaMemcpyHostToDevice);
+    cudaSafeCall( cudaMemcpy(d_cur, img->bmap, size, cudaMemcpyHostToDevice) );
 
 #if 0
     /* This version performs k kernel calls */
     while( k-- ) {
         cat_map_iter<<<grid,block>>>(d_cur, d_next, N);
+        cudaCheckError();
         /* swap cur and next */
         unsigned char *d_tmp = d_cur;
         d_cur = d_next;
         d_next = d_tmp;
     }
-    cudaMemcpy(img->bmap, d_cur, size, cudaMemcpyDeviceToHost);
+    cudaSafeCall( cudaMemcpy(img->bmap, d_cur, size, cudaMemcpyDeviceToHost) );
 #else
     /* This version performs one kernel call */
     cat_map_iter_k<<<grid,block>>>(d_cur, d_next, N, k);
-    cudaMemcpy(img->bmap, d_next, size, cudaMemcpyDeviceToHost);
+    cudaCheckError();
+    cudaSafeCall( cudaMemcpy(img->bmap, d_next, size, cudaMemcpyDeviceToHost) );
 #endif
 
     /* Free memory on device */
-    cudaFree(d_cur); cudaFree(d_next);
+    cudaSafeCall( cudaFree(d_cur) );
+    cudaSafeCall( cudaFree(d_next) );
 #endif
 }
 

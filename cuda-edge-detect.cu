@@ -2,7 +2,7 @@
  *
  * cuda-edge-detect.cu - Edge detection on grayscale images
  *
- * Copyright (C) 2024, 2025 Moreno Marzolla
+ * Copyright (C) 2024--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % Edge detection on grayscale images
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-10-09
+% Last updated: 2026-07-03
 
 ![Result of the Sobel operator](edge-detect.png)
 
@@ -151,6 +151,7 @@ void edge_detect( const PGM_image* in, PGM_image* edges, int threshold )
     cudaSafeCall( cudaMalloc((void**)&d_edges, size) );
     cudaSafeCall( cudaMemcpy(d_in, in->bmap, size, cudaMemcpyHostToDevice) );
     sobel_kernel<<< grid, block >>>(d_in, d_edges, width, height, threshold);
+    cudaCheckError();
     cudaSafeCall( cudaMemcpy(edges->bmap, d_edges, size, cudaMemcpyDeviceToHost) );
     cudaSafeCall( cudaFree(d_in) );
     cudaSafeCall( cudaFree(d_edges) );

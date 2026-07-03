@@ -2,7 +2,7 @@
  *
  * cuda-mandelbrot.c - Mandelbrot set
  *
- * Copyright (C) 2017--2025 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % Mandelbrot set
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-10-09
+% Last updated: 2026-07-03
 
 ![Figure 1: The Mandelbrot set.](mandelbrot-set.png)
 
@@ -257,6 +257,7 @@ int main( int argc, char *argv[] )
 
     const double tstart = hpc_gettime();
     mandelbrot_kernel<<<GRID, BLOCK>>>(xsize, ysize, d_bitmap);
+    cudaCheckError();
 
     cudaSafeCall( cudaMemcpy(bitmap, d_bitmap, BMAP_SIZE, cudaMemcpyDeviceToHost) );
 

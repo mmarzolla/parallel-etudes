@@ -22,7 +22,7 @@
 /***
 % Bottom-up Merge Sort with CUDA
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2026-05-28
+% Last updated: 2026-07-03
 
 The goal of this exercise is to implement a bottom-up, iterative
 version of the _Merge Sort_ algorithm. Starting with an unsorted array
@@ -46,15 +46,10 @@ Example:
 - [cuda-merge-sort.cu](cuda-merge-sort.cu)
 
 ***/
-#if _XOPEN_SOURCE < 600
-#define _XOPEN_SOURCE 600
-#endif
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-#include <omp.h>
 #include "hpc.h"
 
 void swap(int* a, int* b)
@@ -180,6 +175,7 @@ void bottom_up_mergesort(int* v, int n)
         /* merge adjacent sub-arrays of length `len`. */
         const int nthreads = (n + 2*len-1)/(2*len);
         merge_kernel<<< (nthreads + BLKDIM-1) / BLKDIM, BLKDIM >>>(buf[cur], len, n, buf[next]);
+        cudaCheckError();
         cur = next;
         next = 1-cur;
     }

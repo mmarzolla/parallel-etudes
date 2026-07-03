@@ -2,7 +2,7 @@
  *
  * cuda-matsum.cu - Matrix-matrix addition
  *
- * Copyright (C) 2017--2025 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % Matrix-matrix addition
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-12-10
+% Last updated: 2026-07-03
 
 The program [cuda-matsum.cu](cuda-matsum.cu) computes the sum of two
 square matrices of size $N \times N$ using the CPU. Modify the program
@@ -105,23 +105,24 @@ void matsum( const float *p, const float *q, float *r, int n )
     dim3 grid((n+BLKDIM-1)/BLKDIM, (n+BLKDIM-1)/BLKDIM);
 
     /* Allocate space for device copies of p, q, r */
-    cudaMalloc((void **)&d_p, size);
-    cudaMalloc((void **)&d_q, size);
-    cudaMalloc((void **)&d_r, size);
+    cudaSafeCall( cudaMalloc((void **)&d_p, size) );
+    cudaSafeCall( cudaMalloc((void **)&d_q, size) );
+    cudaSafeCall( cudaMalloc((void **)&d_r, size) );
 
     /* Copy inputs to device */
-    cudaMemcpy(d_p, p, size, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_q, q, size, cudaMemcpyHostToDevice);
+    cudaSafeCall( cudaMemcpy(d_p, p, size, cudaMemcpyHostToDevice) );
+    cudaSafeCall( cudaMemcpy(d_q, q, size, cudaMemcpyHostToDevice) );
 
     /* Launch matsum() kernel on GPU */
     matsum_kernel<<<grid, block>>>(d_p, d_q, d_r, n);
+    cudaCheckError();
 
     /* Copy result back to host */
-    cudaMemcpy(r, d_r, size, cudaMemcpyDeviceToHost);
+    cudaSafeCall( cudaMemcpy(r, d_r, size, cudaMemcpyDeviceToHost) );
 
-    cudaFree(d_p);
-    cudaFree(d_q);
-    cudaFree(d_r);
+    cudaSafeCall( cudaFree(d_p) );
+    cudaSafeCall( cudaFree(d_q) );
+    cudaSafeCall( cudaFree(d_r) );
 #endif
 }
 
