@@ -35,16 +35,16 @@ rank_kernel( __global const int *v, __global int *rank, int n )
 
     /* Loop over tiles */
     for (int t=0; t<n; t += bsize) {
-        const int this_tile_size = (t + bsize <= n ? bsize : n % bsize);
+        const int tile_size = (t + bsize <= n ? bsize : n % bsize);
         /* Fetch an element and populate the tile; make sure we don't
            fetch outside the array bound. */
-        if (li < this_tile_size)
+        if (li < tile_size)
             other_v[li] = v[t + li];
         barrier(CLK_LOCAL_MEM_FENCE);
         /* compare v[gi] to other_v[]; gj is the global index
            corresponding to the local index lj. */
-        for (int lj=0, gj = t; lj<this_tile_size; lj++, gj++) {
-            if ( (v[gi] > other_v[lj]) || (v[gi] == other_v[lj] && gi < gj) )
+        for (int lj=0, gj = t; lj<tile_size; lj++, gj++) {
+            if ( (v[gi] > other_v[lj]) || (v[gi] == other_v[lj] && gi > gj) )
                 local_rank[li]++;
         }
         barrier(CLK_LOCAL_MEM_FENCE);

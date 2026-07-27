@@ -282,8 +282,8 @@ void cat_map( PGM_image* img, int k )
     assert( img->width == img->height );
 
     /* Allocate bitmaps on the device */
-    cudaSafeCall( cudaMalloc((void**)&d_cur, size) );
-    cudaSafeCall( cudaMalloc((void**)&d_next, size) );
+    cudaSafeCall( cudaMalloc(&d_cur, size) );
+    cudaSafeCall( cudaMalloc(&d_next, size) );
 
     /* Copy input image to device */
     cudaSafeCall( cudaMemcpy(d_cur, img->bmap, size, cudaMemcpyHostToDevice) );

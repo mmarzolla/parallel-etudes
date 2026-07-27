@@ -25,34 +25,48 @@
 % Last updated: 2026-07-02
 
 Given an array $v$ of length $n$, the _rank_ $r[i]$ of $v[i]$ if the
-number of elements that are lower than $v[i]$ (this definition assumes
+number of elements that are lower than $v[i]$; this definition assumes
 that $v$ does not contain duplicate values; however, it can be
-extended to the general case).  $r[i]$ is the position that $v[i]$
-would occupy if the array $v$ were sorted; therefore, the array of
-ranks defines a sorting permutation of $v$.
+extended to the general case. $r[i]$ is the position that $v[i]$ would
+occupy if the array $v$ were sorted; therefore, the array of ranks
+defines a sorting permutation of $v$.
 
 From the discussion above, it is possible to compute the ranks by
-simply sorting $v$ and keeping track of the sorting permutation. This
-can be accomplished in $\Theta(n \log n)$ serial time using an
-efficient general-purpose sorting algorithm.
+sorting $v$ and keeping track of the sorting permutation. This can be
+accomplished in $\Theta(n \log n)$ serial time using an efficient
+general-purpose sorting algorithm.
 
 The goal of this exercise is to write a distributed-memory version of
 the trivial ranking algorithm that works by comparing each element
 $v[i]$ with all other elements, and count how many of them are lower
-than $v[i]$. Assume that the number of elements $n$ is a multiple of
-the number of MPI processes.
+than $v[i]$. The serial code is the following:
+
+```C
+for (int i=0; i<n; i++) {
+  rank[i] = 0;
+  for (int j=0; j<n; j++) {
+    if ((v[i] > v[j]) || (v[i] == v[j] && i > j))
+      rank[i]++;
+  }
+}
+```
 
 ![Figure 1: MPI rank.](mpi-rank.svg)
 
-To this aim, each MPI process keeps two local arrays: `local_v[]` that
-contains a chunk of `v`, and `received_v[]` that contains a (possibly)
-different one. proceed as follows (see Figure 1):
+Assume that the number of elements $n$ is a multiple of the number of
+MPI processes. A possible approach (Figure 1) is to make each MPI
+process to keep two local arrays: `local_v[]` that contains a chunk of
+`v`, and `received_v[]` that contains a (possibly) different
+one. proceed as follows:
 
-1. Split $v$ across all MPI processes using `MPI_Scatter()`, each
-   process sets `received_v[]` to the same content of `local_v[]`.
+1. Split $v$ across all processes using `MPI_Scatter()`, each process
+   sets `received_v[]` to the same content of `local_v[]`.
 
-2. Each process updates local ranks by comparing all elements in
-   `local_v[]` with all elements in `received_v[]`.
+2. Each process updates the local ranks by comparing all elements in
+   `local_v[]` with all elements in `received_v[]`. To handle
+   duplicate elements in `v[]`, it is necessary to keep track of the
+   global index of the elements in the `local_v[]` and `received_v[]`
+   arrays.
 
 3. Each process sends `received_v[]` to its successor using
    `MPI_Sendrecv()` to avoid possible deadlocks. Go back to step 2.
@@ -60,10 +74,6 @@ different one. proceed as follows (see Figure 1):
 If there are $P$ processes, step 3 needs to be repeated $P-1$ times.
 In this way, each process can compare its own elements with all other
 ones.
-
-In order to handle correctly duplicate elements in `v[]` it is
-necessary to keep track of the global index of the elements in the
-`local_v[]` and `received_v[]` arrays.
 
 To compile:
 
@@ -87,16 +97,18 @@ To execute:
 #ifndef SERIAL
 
 /* Update the `local_rank` array, by comparing all values in `local_v`
-   to all values in `received_v`.  `local_idx` is the global index of
-   the element at the beginning of `local_v[]`; similarly,
-   `received_idx` is the global index of the element at the beginning
-   of `received_v[]`. The indexes are needed to handle the case of
-   duplicate values in the input array.
+   to all values in `received_v`.  `gi` is the global index of the
+   element at the beginning of `local_v[]`; similarly, `gj` is the
+   global index of the element at the beginning of `received_v[]`. The
+   indexes are needed to handle the case of duplicate values in the
+   input array.
 */
-void update_ranks(const int *local_v, int local_idx, const int *received_v, int received_idx, int *local_rank, int local_n)
+void update_ranks(const int *local_v, int gi,
+                  const int *received_v, int gj,
+                  int *local_rank, int local_n)
 {
-    for (int i=0, gi = local_idx; i<local_n; i++, gi++) {
-        for (int j=0, gj = received_idx; j<local_n; j++, gj++) {
+    for (int i=0; i<local_n; i++, gi++) {
+        for (int j=0; j<local_n; j++, gj++) {
             if ((local_v[i] > received_v[j]) || (local_v[i] == received_v[j] && gi > gj))
                 local_rank[i]++;
         }
@@ -105,7 +117,8 @@ void update_ranks(const int *local_v, int local_idx, const int *received_v, int 
 
 /* Send `received_v` to neighbor, and receive from neighbor. It is
    possible to use MPI_Sendrecv_replace() to do the same thing without
-   the need of an additional buffer `tmp`. */
+   the need of an additional buffer `tmp`.
+*/
 void circulate_received_v(int *received_v, int *received_idx, int local_n, int n, int pred, int succ)
 {
     int *tmp = (int*)malloc(local_n * sizeof(*tmp)); assert(tmp != NULL);
@@ -136,7 +149,7 @@ int main( int argc, char *argv[])
 #endif
     int my_rank, comm_sz;
     int n;
-    
+
     MPI_Init(&argc, &argv);
 
     MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
@@ -219,6 +232,9 @@ int main( int argc, char *argv[])
                MPI_INT,         /* recvtype     */
                0,               /* root         */
                MPI_COMM_WORLD);
+    free(local_v);
+    free(received_v);
+    free(local_rank);
 #endif
     /* Check results. */
     if ( 0 == my_rank) {
@@ -231,11 +247,6 @@ int main( int argc, char *argv[])
         printf("Check OK\n");
     }
 
-#ifndef SERIAL
-    free(local_v);
-    free(received_v);
-    free(local_rank);
-#endif
     free(v);
     free(rank);
     MPI_Finalize();

@@ -2,7 +2,7 @@
  *
  * cuda-dot.cu - Dot product
  *
- * Copyright (C) 2017--2025 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -143,9 +143,9 @@ float dot( const float *x, const float *y, int n )
     const size_t SIZE_RESULT = sizeof(result);
 
     /* Allocate space for device copies of x, y */
-    cudaSafeCall( cudaMalloc((void **)&d_x, SIZE_XY) );
-    cudaSafeCall( cudaMalloc((void **)&d_y, SIZE_XY) );
-    cudaSafeCall( cudaMalloc((void **)&d_result, SIZE_RESULT) );
+    cudaSafeCall( cudaMalloc(&d_x, SIZE_XY) );
+    cudaSafeCall( cudaMalloc(&d_y, SIZE_XY) );
+    cudaSafeCall( cudaMalloc(&d_result, SIZE_RESULT) );
 
     /* Copy inputs to device memory */
     cudaSafeCall( cudaMemcpy(d_x, x, SIZE_XY, cudaMemcpyHostToDevice) );

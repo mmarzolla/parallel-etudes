@@ -2,7 +2,7 @@
  *
  * cuda-rule30.cu - "Rule 30" Callular Automaton
  *
- * Copyright (C) 2017--2024 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -371,8 +371,8 @@ int main( int argc, char* argv[] )
     free(next);
 #else
     /* Allocate space for `d_cur[]` and `d_next[]` on the device */
-    cudaSafeCall( cudaMalloc((void **)&d_cur, ext_size) );
-    cudaSafeCall( cudaMalloc((void **)&d_next, ext_size) );
+    cudaSafeCall( cudaMalloc(&d_cur, ext_size) );
+    cudaSafeCall( cudaMalloc(&d_next, ext_size) );
 
     /* Allocate space for host copy of `cur[]` */
     cur = (cell_t*)malloc(ext_size); assert(cur != NULL);

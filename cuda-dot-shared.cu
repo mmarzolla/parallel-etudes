@@ -95,9 +95,9 @@ int main( int argc, char* argv[] )
     const size_t size = n * sizeof(*x);
 
     /* Allocate space for device copies of x, y, result */
-    cudaSafeCall( cudaMalloc((void **)&d_x, size) );
-    cudaSafeCall( cudaMalloc((void **)&d_y, size) );
-    cudaSafeCall( cudaMalloc((void **)&d_result, sizeof(*d_result)) );
+    cudaSafeCall( cudaMalloc(&d_x, size) );
+    cudaSafeCall( cudaMalloc(&d_y, size) );
+    cudaSafeCall( cudaMalloc(&d_result, sizeof(*d_result)) );
 
     /* Allocate space for host copies of x, y */
     x = (double*)malloc(size);

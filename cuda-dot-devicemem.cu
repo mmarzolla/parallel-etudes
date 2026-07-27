@@ -2,7 +2,7 @@
  *
  * cuda-dot-devicemem.cu - Dot product with CUDA using __device__ memory
  *
- * Copyright (C) 2017--2021 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -87,8 +87,8 @@ int main( int argc, char* argv[] )
     const size_t size = n*sizeof(*x);
 
     /* Allocate space for device copies of x, y */
-    cudaSafeCall( cudaMalloc((void **)&d_x, size) );
-    cudaSafeCall( cudaMalloc((void **)&d_y, size) );
+    cudaSafeCall( cudaMalloc(&d_x, size) );
+    cudaSafeCall( cudaMalloc(&d_y, size) );
 
     /* Allocate space for host copies of x, y */
     x = (double*)malloc(size);

@@ -2,7 +2,7 @@
  *
  * cuda-reverse.cu - Array reversal with CUDA
  *
- * Copyright (C) 2017--2023 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -143,8 +143,8 @@ void reverse( int *in, int *out, int n )
     const size_t SIZE = n * sizeof(*in);
 
     /* Allocate device copy of in[] and out[] */
-    cudaSafeCall( cudaMalloc((void **)&d_in, SIZE) );
-    cudaSafeCall( cudaMalloc((void **)&d_out, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_in, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_out, SIZE) );
 
     /* Copy input to device */
     cudaSafeCall( cudaMemcpy(d_in, in, SIZE, cudaMemcpyHostToDevice) );
@@ -202,7 +202,7 @@ void inplace_reverse( int *in, int n )
     const size_t SIZE = n * sizeof(*in);
 
     /* Allocate device copy of `in[]` */
-    cudaSafeCall( cudaMalloc((void **)&d_in, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_in, SIZE) );
 
     /* Copy input to device */
     cudaSafeCall( cudaMemcpy(d_in, in, SIZE, cudaMemcpyHostToDevice) );

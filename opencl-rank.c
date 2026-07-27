@@ -74,7 +74,7 @@ void rank(const int *v, int *r, int n)
     for (int i=0; i<n; i++) {
         r[i] = 0;
         for (int j=0; j<n; j++) {
-            if ((v[i] > v[j]) || (v[i] == v[j] && i < j))
+            if ((v[i] > v[j]) || (v[i] == v[j] && i > j))
                 r[i]++;
         }
     }

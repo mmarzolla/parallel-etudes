@@ -166,9 +166,9 @@ void bottom_up_mergesort(int* v, int n)
     /* double-buffering. */
     int *buf[2];
     const size_t SIZE = n*sizeof(*v);
-    cudaSafeCall( cudaMalloc( (void**)&buf[0], SIZE ) );
+    cudaSafeCall( cudaMalloc( &buf[0], SIZE ) );
     cudaSafeCall( cudaMemcpy( buf[0], v, SIZE, cudaMemcpyHostToDevice ) );
-    cudaSafeCall( cudaMalloc( (void**)&buf[1], SIZE ) );
+    cudaSafeCall( cudaMalloc( &buf[1], SIZE ) );
     int cur = 0, next = 1-cur; /* current array to be sorted. */
 
     for (int len=1; len < n; len *= 2) {

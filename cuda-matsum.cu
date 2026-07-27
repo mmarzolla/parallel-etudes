@@ -105,9 +105,9 @@ void matsum( const float *p, const float *q, float *r, int n )
     dim3 grid((n+BLKDIM-1)/BLKDIM, (n+BLKDIM-1)/BLKDIM);
 
     /* Allocate space for device copies of p, q, r */
-    cudaSafeCall( cudaMalloc((void **)&d_p, size) );
-    cudaSafeCall( cudaMalloc((void **)&d_q, size) );
-    cudaSafeCall( cudaMalloc((void **)&d_r, size) );
+    cudaSafeCall( cudaMalloc(&d_p, size) );
+    cudaSafeCall( cudaMalloc(&d_q, size) );
+    cudaSafeCall( cudaMalloc(&d_r, size) );
 
     /* Copy inputs to device */
     cudaSafeCall( cudaMemcpy(d_p, p, size, cudaMemcpyHostToDevice) );

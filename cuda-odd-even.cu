@@ -2,7 +2,7 @@
  *
  * cuda-odd-even.cu - Odd-even sort
  *
- * Copyright (C) 2017--2024 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -162,7 +162,7 @@ void odd_even_sort( int* v, int n )
     const size_t SIZE = n * sizeof(*d_v);
 
     /* Allocate `d_v` on device */
-    cudaSafeCall( cudaMalloc((void **)&d_v, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_v, SIZE) );
 
     /* Copy `v` to device memory */
     cudaSafeCall( cudaMemcpy(d_v, v, SIZE, cudaMemcpyHostToDevice) );
@@ -205,7 +205,7 @@ void odd_even_sort_good(int *v, int n)
     const size_t SIZE = n * sizeof(*d_v);
 
     /* Allocate d_v on device */
-    cudaSafeCall( cudaMalloc((void **)&d_v, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_v, SIZE) );
 
     /* Copy v to device memory */
     cudaSafeCall( cudaMemcpy(d_v, v, SIZE, cudaMemcpyHostToDevice) );
