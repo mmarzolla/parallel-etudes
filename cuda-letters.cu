@@ -174,9 +174,9 @@ int make_hist( const char *text, int hist[ALPHA_SIZE] )
     for (int i=0; i<ALPHA_SIZE; i++) {
         hist[i] = 0;
     }
-    cudaSafeCall( cudaMalloc( (void**)&d_text, len+1) );
+    cudaSafeCall( cudaMalloc( &d_text, len+1) );
     cudaSafeCall( cudaMemcpy( d_text, text, len+1, cudaMemcpyHostToDevice) );
-    cudaSafeCall( cudaMalloc( (void**)&d_hist, HIST_SIZE) );
+    cudaSafeCall( cudaMalloc( &d_hist, HIST_SIZE) );
     cudaSafeCall( cudaMemcpy( d_hist, hist, HIST_SIZE, cudaMemcpyHostToDevice) );
 
     hist_kernel<<< GRID, BLOCK >>>(d_text, len, d_hist); cudaCheckError();

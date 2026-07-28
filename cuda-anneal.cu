@@ -2,7 +2,7 @@
  *
  * cuda-anneal.cu - ANNEAL cellular automaton
  *
- * Copyright (C) 2017--2025 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % ANNEAL cellular automaton
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-10-09
+% Last updated: 2026-07-27
 
 The ANNEAL Callular Automaton (also known as _twisted majority rule_)
 is a simple two-dimensional, binary CA defined on a grid of size $W
@@ -629,8 +629,8 @@ int main( int argc, char* argv[] )
     /* Allocate space for host copy of the current grid */
     cur = (cell_t*)malloc(ext_size); assert(cur != NULL);
     /* Allocate space for device copy of |cur| and |next| grids */
-    cudaSafeCall( cudaMalloc((void**)&d_cur, ext_size) );
-    cudaSafeCall( cudaMalloc((void**)&d_next, ext_size) );
+    cudaSafeCall( cudaMalloc(&d_cur, ext_size) );
+    cudaSafeCall( cudaMalloc(&d_next, ext_size) );
 
     init(cur, ext_width, ext_height, 0.5);
     /* Copy initial grid to device */

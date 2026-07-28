@@ -250,7 +250,7 @@ int main( int argc, char *argv[] )
 
     bitmap = (pixel_t*)malloc(BMAP_SIZE); assert(bitmap != NULL);
 #ifndef SERIAL
-    cudaSafeCall( cudaMalloc((void**)&d_bitmap, BMAP_SIZE) );
+    cudaSafeCall( cudaMalloc(&d_bitmap, BMAP_SIZE) );
 
     const dim3 BLOCK(BLKDIM, BLKDIM);
     const dim3 GRID((xsize + BLKDIM-1)/BLKDIM, (ysize + BLKDIM-1)/BLKDIM);

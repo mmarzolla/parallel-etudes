@@ -2,7 +2,7 @@
  *
  * cuda-sieve.c - Sieve of Eratosthenes
  *
- * Copyright (C) 2024, 2025 Moreno Marzolla
+ * Copyright (C) 2024--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -179,13 +179,13 @@ int primes(int n)
     char *d_isprime;
     int *d_nprimes, *d_next_prime;
 
-    cudaSafeCall( cudaMalloc( (void**)&d_isprime, n+1) );
+    cudaSafeCall( cudaMalloc( &d_isprime, n+1) );
     cudaSafeCall( cudaMemcpy( d_isprime, isprime, n+1, cudaMemcpyHostToDevice) );
 
-    cudaSafeCall( cudaMalloc( (void**)&d_nprimes, sizeof(*d_nprimes)) );
+    cudaSafeCall( cudaMalloc( &d_nprimes, sizeof(*d_nprimes)) );
     cudaSafeCall( cudaMemcpy( d_nprimes, &nprimes, sizeof(nprimes), cudaMemcpyHostToDevice) );
 
-    cudaSafeCall( cudaMalloc( (void**)&d_next_prime, sizeof(*d_next_prime)) );
+    cudaSafeCall( cudaMalloc( &d_next_prime, sizeof(*d_next_prime)) );
 
     const dim3 BLOCK(BLKDIM);
     /* main iteration of the sieve */

@@ -2,7 +2,7 @@
  *
  * cuda-floyd-warshall.cu - All-pair shortest paths.
  *
- * Copyright (C) 2025, 2026 Moreno Marzolla
+ * Copyright (C) 2025--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % All-pair shortest paths
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2026-04-29
+% Last updated: 2026-07-27
 
 The file [cuda-floyd-warshall.cu](cuda-floyd-warshall.cu) contains a
 serial implementation of [Floyd and Warshall's
@@ -435,10 +435,10 @@ int floyd_warshall( const graph_t *g, float *d, int *p )
     const dim3 BLOCK_2D_NN(BLKDIM2D, BLKDIM2D);
     const dim3 GRID_2D_NN((n + BLKDIM2D-1)/BLKDIM2D, (n + BLKDIM2D-1)/BLKDIM2D);
 
-    cudaSafeCall(cudaMalloc((void**)&d_d, n * n * sizeof(*d_d)) );
-    cudaSafeCall(cudaMalloc((void**)&d_p, n * n * sizeof(*d_p)) );
-    cudaSafeCall(cudaMalloc((void**)&d_edges, m * sizeof(*d_edges)) );
-    cudaSafeCall(cudaMalloc((void**)&d_result, sizeof(*d_result)) );
+    cudaSafeCall(cudaMalloc(&d_d, n * n * sizeof(*d_d)) );
+    cudaSafeCall(cudaMalloc(&d_p, n * n * sizeof(*d_p)) );
+    cudaSafeCall(cudaMalloc(&d_edges, m * sizeof(*d_edges)) );
+    cudaSafeCall(cudaMalloc(&d_result, sizeof(*d_result)) );
 
     cudaSafeCall(cudaMemcpy(d_d, d, n*n*sizeof(*d_d), cudaMemcpyHostToDevice));
     cudaSafeCall(cudaMemcpy(d_p, p, n*n*sizeof(*d_p), cudaMemcpyHostToDevice));

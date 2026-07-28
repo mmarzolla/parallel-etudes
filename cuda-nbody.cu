@@ -402,8 +402,8 @@ int main(int argc, char* argv[])
     init(x, v, nBodies); /* Init pos / vel data */
 
 #ifndef SERIAL
-    cudaSafeCall( cudaMalloc((void**)&d_x, size) );
-    cudaSafeCall( cudaMalloc((void**)&d_v, size) );
+    cudaSafeCall( cudaMalloc(&d_x, size) );
+    cudaSafeCall( cudaMalloc(&d_v, size) );
     cudaSafeCall( cudaMemcpy(d_x, x, size, cudaMemcpyHostToDevice) );
     cudaSafeCall( cudaMemcpy(d_v, v, size, cudaMemcpyHostToDevice) );
 

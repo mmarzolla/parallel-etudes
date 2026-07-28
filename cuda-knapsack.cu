@@ -2,7 +2,7 @@
  *
  * cuda-knapsack.c - 0-1 knapsack problem
  *
- * Copyright (C) 2017--2023 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % 0-1 knapsack problem
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2023-10-01
+% Last updated: 2026-07-27
 
 ![](knapsack.png)
 
@@ -195,10 +195,10 @@ float knapsack(int C, int n, int* w, float *v)
     dim3 block(BLKDIM);
 
     /* Allocate device copies of v and w */
-    cudaSafeCall( cudaMalloc((void**)&d_w, n*sizeof(*d_w)) );
-    cudaSafeCall( cudaMalloc((void**)&d_v, n*sizeof(*d_v)) );
-    cudaSafeCall( cudaMalloc((void**)&d_Vcur, NCOLS*sizeof(*d_Vcur)) );
-    cudaSafeCall( cudaMalloc((void**)&d_Vnext, NCOLS*sizeof(*d_Vnext)) );
+    cudaSafeCall( cudaMalloc(&d_w, n*sizeof(*d_w)) );
+    cudaSafeCall( cudaMalloc(&d_v, n*sizeof(*d_v)) );
+    cudaSafeCall( cudaMalloc(&d_Vcur, NCOLS*sizeof(*d_Vcur)) );
+    cudaSafeCall( cudaMalloc(&d_Vnext, NCOLS*sizeof(*d_Vnext)) );
 
     /* Copy input data */
     cudaSafeCall( cudaMemcpy(d_w, w, n*sizeof(*w), cudaMemcpyHostToDevice) );

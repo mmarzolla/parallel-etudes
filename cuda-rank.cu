@@ -111,8 +111,8 @@ void rank(const int *v, int *r, int n)
 #else
     int *d_v, *d_r;
     const size_t SIZE = n * sizeof(int);
-    cudaSafeCall( cudaMalloc((void**)&d_v, SIZE) );
-    cudaSafeCall( cudaMalloc((void**)&d_r, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_v, SIZE) );
+    cudaSafeCall( cudaMalloc(&d_r, SIZE) );
     cudaSafeCall( cudaMemcpy(d_v, v, SIZE, cudaMemcpyHostToDevice) );
     rank_kernel<<< (n + BLKDIM-1)/BLKDIM, BLKDIM >>>(d_v, d_r, n);
     cudaCheckError();

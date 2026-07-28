@@ -2,7 +2,7 @@
  *
  * cuda-coupled-oscillators.c - One-dimensional coupled oscillators
  *
- * Copyright (C) 2017--2025 Moreno Marzolla
+ * Copyright (C) 2017--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % One-dimensional coupled oscillators
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-10-10
+% Last updated: 2026-07-27
 
 ![](coupled_metronomes.jpg)
 
@@ -267,10 +267,10 @@ int main( int argc, char *argv[] )
     v = (float*)malloc(size); assert(v);
 
     /* Allocate device copies of x and v */
-    cudaSafeCall( cudaMalloc((void**)&d_x[0], size) );
-    cudaSafeCall( cudaMalloc((void**)&d_x[1], size) );
-    cudaSafeCall( cudaMalloc((void**)&d_v[0], size) );
-    cudaSafeCall( cudaMalloc((void**)&d_v[1], size) );
+    cudaSafeCall( cudaMalloc(&d_x[0], size) );
+    cudaSafeCall( cudaMalloc(&d_x[1], size) );
+    cudaSafeCall( cudaMalloc(&d_v[0], size) );
+    cudaSafeCall( cudaMalloc(&d_v[1], size) );
 #endif
 
     /* Initialize the simulation */

@@ -2,7 +2,7 @@
  *
  * cuda-sat.c - Brute-force SAT solver
  *
- * Copyright (C) 2018, 2023--2025 Moreno Marzolla
+ * Copyright (C) 2018, 2023--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -282,11 +282,11 @@ int sat( const problem_t *p)
     int nsat = 0;
     int *d_nsat, *d_x, *d_nx;
 
-    cudaSafeCall( cudaMalloc((void**)&d_x, NCLAUSES * sizeof(*d_x)) );
+    cudaSafeCall( cudaMalloc(&d_x, NCLAUSES * sizeof(*d_x)) );
     cudaSafeCall( cudaMemcpy(d_x, p->x, NCLAUSES * sizeof(*d_x), cudaMemcpyHostToDevice) );
-    cudaSafeCall( cudaMalloc((void**)&d_nx, NCLAUSES * sizeof(*d_nx)) );
+    cudaSafeCall( cudaMalloc(&d_nx, NCLAUSES * sizeof(*d_nx)) );
     cudaSafeCall( cudaMemcpy(d_nx, p->nx, NCLAUSES * sizeof(*d_nx), cudaMemcpyHostToDevice) );
-    cudaSafeCall( cudaMalloc((void**)&d_nsat, sizeof(nsat)) );
+    cudaSafeCall( cudaMalloc(&d_nsat, sizeof(nsat)) );
     cudaSafeCall( cudaMemcpy(d_nsat, &nsat, sizeof(nsat), cudaMemcpyHostToDevice) );
 
     for (int cur_value=0; cur_value<=MAX_VALUE; cur_value += CHUNK_SIZE) {

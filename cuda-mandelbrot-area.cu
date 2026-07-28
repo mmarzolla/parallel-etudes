@@ -178,7 +178,7 @@ uint32_t inside( int xsize,int ysize )
     const dim3 GRID((xsize + BLKDIM-1) / BLKDIM,
                     (ysize + BLKDIM-1) / BLKDIM);
     uint32_t *d_ninside;
-    cudaSafeCall( cudaMalloc((void**)&d_ninside, sizeof(*d_ninside)) );
+    cudaSafeCall( cudaMalloc(&d_ninside, sizeof(*d_ninside)) );
     cudaSafeCall( cudaMemcpy(d_ninside, &ninside, sizeof(ninside), cudaMemcpyHostToDevice) );
     mandelbrot_area_kernel<<< GRID, BLOCK >>>( xsize, ysize, d_ninside );
     cudaCheckError();

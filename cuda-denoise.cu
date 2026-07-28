@@ -2,7 +2,7 @@
  *
  * cuda-denoise.cu - Image denoising
  *
- * Copyright (C) 2018--2025 Moreno Marzolla
+ * Copyright (C) 2018--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 /***
 % Image denoising
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-10-09
+% Last updated: 2026-07-27
 
 ![Figure 1: Denoising example (original image by Simpsons, CC BY-SA 3.0, <https://commons.wikimedia.org/w/index.php?curid=8904364>).](denoise.png)
 
@@ -178,8 +178,8 @@ void denoise( unsigned char *bmap, int width, int height )
     const dim3 BLOCK(BLKDIM, BLKDIM);
     const dim3 GRID((width + BLKDIM-1)/BLKDIM, (height + BLKDIM-1)/BLKDIM);
 
-    cudaSafeCall(cudaMalloc((void**)&d_bmap, SIZE));
-    cudaSafeCall(cudaMalloc((void**)&d_out, SIZE));
+    cudaSafeCall(cudaMalloc(&d_bmap, SIZE));
+    cudaSafeCall(cudaMalloc(&d_out, SIZE));
     cudaSafeCall(cudaMemcpy(d_bmap, bmap, SIZE, cudaMemcpyHostToDevice));
     denoise_kernel<<<GRID, BLOCK>>>(d_bmap, d_out, width, height); cudaCheckError();
     cudaSafeCall(cudaMemcpy(bmap, d_out, SIZE, cudaMemcpyDeviceToHost));

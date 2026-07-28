@@ -147,8 +147,8 @@ void edge_detect( const PGM_image* in, PGM_image* edges, int threshold )
     const dim3 block(BLKDIM, BLKDIM);
     const dim3 grid((width + BLKDIM-1)/BLKDIM, (height + BLKDIM-1)/BLKDIM);
     unsigned char *d_in, *d_edges;
-    cudaSafeCall( cudaMalloc((void**)&d_in, size) );
-    cudaSafeCall( cudaMalloc((void**)&d_edges, size) );
+    cudaSafeCall( cudaMalloc(&d_in, size) );
+    cudaSafeCall( cudaMalloc(&d_edges, size) );
     cudaSafeCall( cudaMemcpy(d_in, in->bmap, size, cudaMemcpyHostToDevice) );
     sobel_kernel<<< grid, block >>>(d_in, d_edges, width, height, threshold);
     cudaCheckError();
