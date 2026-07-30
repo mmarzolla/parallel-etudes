@@ -245,9 +245,7 @@ solutions/%.cl: %.cl
 
 pub: MAKE_DIRS ${HTML} ${HANDOUTS_SRC} ${SOLUTIONS_SRC} ${OUTFILES}
 	@cp -a -u ${EXTRAS} ${DATAFILES} ${OUTFILES} handouts/
-	rsync -av --delete-after handouts/ ~/public_html/teaching/parallel-etudes/handouts && \
-	rsync -av --delete-after solutions/ ~/public_html/teaching/parallel-etudes/solutions && \
-	put-aruba
+	publish-etudes
 
 clean:
 	\rm -r -f *.html a.out *.o *.s ${EXE} *-anneal.avi coupled-oscillators.ppm opencl-anneal-*-out.png cuda-rule30.pbm opencl-rule30.pbm *.tmp.p?? *-mandelbrot.ppm count-locs.tex
