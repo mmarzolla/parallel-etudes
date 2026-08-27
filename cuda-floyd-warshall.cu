@@ -22,7 +22,7 @@
 /***
 % All-pair shortest paths
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2026-07-27
+% Last updated: 2026-08-27
 
 The file [cuda-floyd-warshall.cu](cuda-floyd-warshall.cu) contains a
 serial implementation of [Floyd and Warshall's
@@ -145,11 +145,12 @@ The dependences for the Floyd-Warshall algorithm are shown in Figure
 2. Distances of row and column $k$ depend on $d_{kk}$;
 3. All other distances depend on row and column $k$.
 
-This suggests that the computation is broken into three steps:
+This suggests that the computation is done as follows:
 
-1. Compute $d_{kk}$;
-2. Compute the distances on row and column $k$, in parallel;
-3. Compute everything else, in parallel.
+1. For each $k = 0, \ldots, (n-1)$ do
+   a. Compute $d_{kk}$;
+   b. Compute $d_{ik}$ and $d_{kj}$ (row and column $k$, except $d_{kk}$), in parallel;
+   c. Compute $d_{ij}$, $i \neq k$, $j \neq k$, in parallel.
 
 The steps above should be realized using three kernels.
 
