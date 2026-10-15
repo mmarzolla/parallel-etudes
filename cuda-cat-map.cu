@@ -62,8 +62,7 @@ $$
 \end{cases}
 $$
 
-Therefore, $\phi^2(x,y) = \phi(\phi(x,y))$, $\phi^3(x,y) =
-\phi(\phi(\phi(x,y)))$, and so on.
+Therefore, $\phi^2(x,y) = \phi(\phi(x,y))$, $\phi^3(x,y) = \phi(\phi(\phi(x,y)))$, and so on.
 
 If we apply $\phi$ to an image, we get a severely distorted version of
 the input. If we apply $\phi$ on the resulting image, we get an even more
@@ -105,11 +104,10 @@ format, e.g., JPEG. Under Linux you can use `convert` from the
         convert cat1368-100.pgm cat1368-100.jpeg
 
 To make use of CUDA parallelism, define a 2D grid of 2D blocks that
-covers the input image. The block size is $\mathit{BLKDIM} \times
-\mathit{BLKDIM}$, with `BLKDIM = 32`, and the grid size is:
+covers the input image. The block size is $\mathit{BLKDIM}\times\mathit{BLKDIM}$, with `BLKDIM = 32`, and the grid size is:
 
 $$
-(N + \mathit{BLKDIM} – 1) / \mathit{BLKDIM} \times (N + \mathit{BLKDIM} – 1) / \mathit{BLKDIM}
+(N + \mathit{BLKDIM} - 1) / \mathit{BLKDIM} \times (N + \mathit{BLKDIM} - 1) / \mathit{BLKDIM}
 $$
 
 Each thread applies a single iteration of the cat map and copies one
