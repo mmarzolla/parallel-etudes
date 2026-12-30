@@ -2,7 +2,7 @@
  *
  * omp-sat.c - Brute-force SAT solver
  *
- * Copyright (C) 2018, 2023--2025 Moreno Marzolla
+ * Copyright (C) 2018, 2023--2026 Moreno Marzolla
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,16 +22,17 @@
 /***
 % Brute-force SAT solver
 % [Moreno Marzolla](https://www.unibo.it/sitoweb/moreno.marzolla)
-% Last updated: 2025-11-05
+% Last updated: 2026-10-21
 
-The Boolean Satisfability Problem (SAT Problem) asks whether there
-exists an assignment of boolean variables $x_1, \ldots, x_n$ that
-makes a given boolean expression true. In this exercise we consider
-Boolean expressions in _Conjunctive Normal Form_ (CNF), which means
-that the expression is the conjunction (logical _and_) of clauses
-which in turn are the disjunction (logical _or_) of (possibly negated)
-variables. For example, the following expression with variables $x_1,
-x_2, x_3, x_4$ is in CNF:
+The Boolean Satisfability Problem (SAT) asks whether there exists an
+assignment of boolean variables $x_1, \ldots, x_n$ that makes a given
+Boolean expression true. In this exercise we consider Boolean
+expressions in _Conjunctive Normal Form_ (CNF): the expression is the
+conjunction (logical _and_) of clauses which are the disjunction
+(logical _or_) of (possibly negated) variables.
+
+For example, the following expression with variables $x_1, x_2, x_3,
+x_4$
 
 $$
 (x_1 \vee \neg x_2 \vee x_4) \wedge
@@ -39,28 +40,28 @@ $$
 (\neg x_1 \vee x_2 \vee \neg x_4)
 $$
 
-The expression above has three _clauses_, namely, $(x_1 \vee \neg x_2
-\vee x_4)$, $(\neg x_2 \vee x_3)$ and $(\neg x_1 \vee x_2 \vee \neg
-x_4)$.
+is in CNF and has three clauses: $(x_1 \vee \neg x_2 \vee x_4)$,
+$(\neg x_2 \vee x_3)$ and $(\neg x_1 \vee x_2 \vee \neg x_4)$.
 
 An assignment of $n$ Boolean variables $x_1, x_2, \ldots, x_n$ can be
-encoded as a binary value $v = (x_n \cdots x_2 x_1)$. In this exercise
-we develop a parallel SAT solver that tries all $2^n$ assignments, and
-counts the number of solutions, i.e., the number of assignments that
-make the Boolean expression true.
+encoded as an integer $v$ with binary representation $v = (x_n \cdots
+x_2 x_1)_2$. The goal of this exercise is to implement a parallel SAT
+solver that tries all $2^n$ assignments and counts the number of
+solutions, i.e., the number of assignments that make the Boolean
+expression true.
 
-To make the approach less inefficient, it is important to use a
-suitable representation of the Boolean expression, so that it can be
-evaluated quickly. To this aim, let us assume that there are at most
-30 Boolean variables, so that an assignment can be encoded as an `int`
-value without overflow (see the code).
+To make the approach less inefficient, we use an efficient
+representation of the Boolean expression, so that it can be evaluated
+quickly.
 
-We represent a SAT problem as a pair of integer arrays `x[]` and
-`nx[]` of length `nclauses`. `x[i]` and `nx[i]` represents the _i_-th
-clause as follows. The binary digits of `x[i]` correspond to the
-variables that are not negated in the _i_-th clause; the binary digits
-of `nx[i]` correspond to the variables that are negated in the _i_-th
-clause.
+We assume that there are at most 30 Boolean variables, so that an
+assignment can be encoded as an `int` value without overflow (see the
+code). Let `nclauses` be the number of clauses of the CNF
+expression. The SAT problem is represented by a pair of integer arrays
+`x[]` and `nx[]` of length `nclauses`. `x[i]` and `nx[i]` encode the
+_i_-th clause as follows. The binary digits of `x[i]` correspond to
+the variables that are not negated in clause _i_, while the binary
+digits of `nx[i]` correspond to the variables that are note negated.
 
 For example, if the _i_-th clause is:
 
@@ -69,7 +70,7 @@ x_1 \vee x_3 \vee \neg x_4 \vee \neg x_5 \vee x_7
 $$
 
 then $x_1, x_3, x_7$ are not negated, and therefore the first, third
-and seventh bit of `x[i]` will be set to one (the first bit is the
+and seventh bit of `x[i]` is set to one (the first bit is the
 rightmost one); similarly, $x_4, x_5$ are negated, and therefore the
 fourth and fifth bits of `nx[i]` will be set to one:
 
@@ -77,16 +78,14 @@ fourth and fifth bits of `nx[i]` will be set to one:
         nx[i] = 0011000_2 = 24_10
 
 (here _2 and _10 denote base two and ten, respectively). Note that
-literals are indexed starting from one. This representation has the
-advantage that evaluating a clause can be done in constant time. Let
-the binary digits of an intecer `v` represent the assignment of values
-to literals.  Then, clause _i_ is true if and only if
+literals are indexed starting from one. This representation allows
+evaluation of a clause in constant time. If the binary digits of `v`
+are the assignment that we want to evaluate, then clause _i_ is true
+if and only if
 
         (v & x[i]) | (~v & nx[i])
 
-is nonzero.
-
-For example, let us consider the assignment
+is nonzero. For example, let us consider the assignment
 
 $$
 x_1 = x_3 = x_4 = x_5 = 0 \qquad
@@ -108,8 +107,7 @@ and using the values of `x` and `nx` above, we have:
 1011000
 ```
 
-which is nonzero, and hence with the assignment above the term is
-true.
+which is nonzero, and hence the assignment above makes the term true.
 
 To compile:
 
@@ -121,10 +119,8 @@ To execute:
 
 ## Input format
 
-The program reads a SAT problem in DIMACS CNF format (the
-specification can be found
-[here](https://www.cs.ubc.ca/~hoos/SATLIB/Benchmarks/SAT/satformat.ps)).
-In essence, it is a text file with the following strcture:
+The program reads a SAT problem in DIMACS CNF format (see
+[here](https://www.cs.ubc.ca/~hoos/SATLIB/Benchmarks/SAT/satformat.ps)):
 
 ```
 % comment
@@ -136,12 +132,12 @@ clause_1
 clause_C-1
 ```
 
-where `L` is the number of unique literals used in the clauses, `C` is
-the number of clauses, and each clause is a list of integers
-representing the base-1 index of literals in the clause; a negative
-index means that the literal is negated.
+where `L` is the number of unique literals (i.e., Boolean variables)
+used in the clauses, `C` is the number of clauses, and each clause is
+a list of integers representing the base-1 index of literals in the
+clause; a negative index means that the literal is negated.
 
-For example, the CNF:
+For example, the expression:
 
 $$
 (x_1 \vee \neg x_2 \vee x_4) \wedge
@@ -211,9 +207,11 @@ void print_solution(const problem_t *p, int v)
 }
 
 /**
- * Evaluate problem `p` in conjunctive normal form by setting the i-th
- * variable to the value of bit i of `v` (bit 0 is the rightmost
- * bit). Returns the value of the boolean expression encoded by `p`.
+ * Evaluate problem `p` in conjunctive normal form. `v` encodes the
+ * assignment of variables: the i-th bit of `v` is the value of
+ * variable x_{i+1} (bit 0 is the rightmost bit; remember that
+ * variables are 1-based). Returns the value of the boolean expression
+ * encoded by `p`.
  */
 bool eval(const problem_t *p, int v)
 {

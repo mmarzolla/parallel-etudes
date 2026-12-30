@@ -18,8 +18,9 @@ EXTRAS += parallel-etudes.css $(wildcard *.png *.svg *.jpg *.pgm *.ppm *.md *.sh
 IMGS := c-ray-images.jpg denoise.png simd-map-levels.png edge-detect.png cat-map.png cat-map-demo.png anneal-demo.png parallel-etudes.jpg
 CFLAGS += -std=c99 -Wall -Wpedantic
 LDLIBS +=
-#PANDOC_EXTRA_OPTS += -V lang=en-US --mathjax="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
 PANDOC_EXTRA_OPTS += -V lang=en-US --mathjax="https://www.moreno.marzolla.name/mathjax/tex-chtml.js" --fail-if-warnings
+# or replace with the following to use MathML
+# PANDOC_EXTRA_OPTS += -V lang=en-US --mathml --fail-if-warnings
 NVCC ?= nvcc
 MPICC ?= mpicc
 NVCFLAGS += -Wno-deprecated-gpu-targets
